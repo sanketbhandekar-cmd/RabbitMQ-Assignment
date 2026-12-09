@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Place Order</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 50px auto;
+            max-width: 400px;
+            padding: 20px;
+        }
+        label {
+            display: block;
+            margin-top: 12px;
+            font-weight: bold;
+        }
+        select, input, button {
+            width: 100%;
+            padding: 8px;
+            margin-top: 6px;
+            box-sizing: border-box;
+        }
+        button {
+            margin-top: 16px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        #response {
+            margin-top: 16px;
+            padding: 10px;
+            background: #f2f2f2;
+            display: none;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <h2>Place Order</h2>
+    <form id="orderForm">
+        <label for="category">Category:</label>
+        <select id="category" name="category">
+            <option value="electronics">electronics</option>
+            <option value="clothing">clothing</option>
+        </select>
+
+        <label for="quantity">Quantity:</label>
+        <input type="number" id="quantity" name="quantity" value="1" required>
+
+        <button type="submit">Submit Order</button>
+    </form>
+
+    <div id="response"></div>
+
+    <script>
+        document.getElementById("orderForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            var data = {
+                category: document.getElementById("category").value,
+                quantity: parseInt(document.getElementById("quantity").value, 10)
+            };
+
+            fetch("/api/orders", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            })
+            .then(function (res) { return res.json(); })
+            .then(function (result) {
+                var box = document.getElementById("response");
+                box.style.display = "block";
+                box.textContent = JSON.stringify(result, null, 2);
+            })
+            .catch(function (err) {
+                alert("Error: " + err.message);
+            });
+        });
+    </script>
+</body>
+</html>
